@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import { SelectedBadge, SectionShell } from '@/components/ui';
 import { CATEGORIES, type Preferences } from '@/lib/onboarding';
+import { useAppSettings } from '@/lib/settings';
 import { supabase } from '@/lib/supabase';
 
 const ICONS: Record<string, typeof Briefcase> = {
@@ -28,6 +29,7 @@ export function CategoriesStep({
   onContinue: () => void;
   onBack: () => void;
 }) {
+  const { settings } = useAppSettings();
   const [search, setSearch] = useState('');
   const [dismissed, setDismissed] = useState(false);
   const [availableCategories, setAvailableCategories] = useState<Array<{ key: string; label: string; icon: string; description?: string }>>(CATEGORIES as unknown as Array<{ key: string; label: string; icon: string }>);
@@ -55,8 +57,8 @@ export function CategoriesStep({
 
   const suggestions = useMemo(
     () =>
-      profileField && !dismissed
-        ? CATEGORIES.filter(
+      settings.ai_suggestions_enabled && profileField && !dismissed
+        ? availableCategories.filter(
             (c) =>
               !prefs.categories.includes(c.key) &&
               c.label
@@ -64,7 +66,7 @@ export function CategoriesStep({
                 .includes(profileField.toLowerCase().split(' ')[0] ?? '###')
           ).slice(0, 3)
         : [],
-    [prefs.categories, profileField, dismissed]
+    [settings.ai_suggestions_enabled, availableCategories, prefs.categories, profileField, dismissed]
   );
 
   return (

@@ -5,6 +5,7 @@ import {
   DAY_LABELS, FREQUENCIES, TIMEZONES, type ChannelKey,
   type Frequency, type Preferences,
 } from '@/lib/onboarding';
+import { useAppSettings } from '@/lib/settings';
 
 const FREQ_COMPONENTS: Record<string, typeof Zap> = {
   Zap, Layers, CalendarClock, CalendarRange,
@@ -28,6 +29,7 @@ export function ScheduleStep({
   onContinue: () => void;
   onBack: () => void;
 }) {
+  const { settings } = useAppSettings();
   const [customHours, setCustomHours] = useState(false);
   const hasWhatsapp = prefs.channels.includes('whatsapp');
   const hasEmail = prefs.channels.includes('email');
@@ -193,24 +195,26 @@ export function ScheduleStep({
         </div>
       </div>
 
-      <div className="mt-7 space-y-3">
-        <Toggle
-          checked={prefs.urgentAlerts}
-          onChange={(v) => update({ urgentAlerts: v })}
-          label="Alertes prioritaires"
-          description="Recevoir une alerte lorsqu'une opportunité ferme très bientôt."
-        />
-        {prefs.urgentAlerts && (
-          <div className="animate-rise">
-            <Toggle
-              checked={prefs.urgencyException}
-              onChange={(v) => update({ urgencyException: v })}
-              label="Autoriser les alertes urgentes hors de mes horaires"
-              description="Exception ponctuelle : uniquement pour les fermetures imminentes."
-            />
-          </div>
-        )}
-      </div>
+      {settings.urgent_alerts_enabled && (
+        <div className="mt-7 space-y-3">
+          <Toggle
+            checked={prefs.urgentAlerts}
+            onChange={(v) => update({ urgentAlerts: v })}
+            label="Alertes prioritaires"
+            description="Recevoir une alerte lorsqu'une opportunité ferme très bientôt."
+          />
+          {prefs.urgentAlerts && (
+            <div className="animate-rise">
+              <Toggle
+                checked={prefs.urgencyException}
+                onChange={(v) => update({ urgencyException: v })}
+                label="Autoriser les alertes urgentes hors de mes horaires"
+                description="Exception ponctuelle : uniquement pour les fermetures imminentes."
+              />
+            </div>
+          )}
+        </div>
+      )}
 
       <div className="mt-8 flex items-center justify-between">
         <button onClick={onBack} className="btn-ghost">Retour</button>

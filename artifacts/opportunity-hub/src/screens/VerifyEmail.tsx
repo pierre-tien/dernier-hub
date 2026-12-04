@@ -1,12 +1,21 @@
 import { useEffect, useRef, useState } from 'react';
-import { Loader2, MailCheck, ShieldCheck } from 'lucide-react';
+import { CheckCircle2, Loader2, MailCheck, ShieldCheck } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 
-export function VerifyEmailScreen({ email, onVerified }: { email: string; onVerified: () => void }) {
+export function VerifyEmailScreen({
+  email,
+  onVerified,
+  onBackToSignIn,
+}: {
+  email: string;
+  onVerified: () => void;
+  onBackToSignIn?: () => void;
+}) {
   const [code, setCode] = useState(['', '', '', '', '', '']);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [resendWait, setResendWait] = useState(0);
+  const [resendWait, setResendWait] = useState(60);
+  const [resentNotice, setResentNotice] = useState(false);
   const inputsRef = useRef<(HTMLInputElement | null)[]>([]);
 
   useEffect(() => {
@@ -44,8 +53,18 @@ export function VerifyEmailScreen({ email, onVerified }: { email: string; onVeri
   };
 
   const resend = async () => {
-    await supabase.auth.resend({ type: 'signup', email });
+    setError(null);
+    setResentNotice(false);
+    const { error: resendErr } = await supabase.auth.resend({
+      type: 'signup',
+      email,
+    });
+    if (resendErr) {
+      setError("Impossible de renvoyer le code pour le moment. Réessayez.");
+      return;
+    }
     setResendWait(60);
+    setResentNotice(true);
   };
 
   const verify = async () => {
@@ -58,7 +77,9 @@ export function VerifyEmailScreen({ email, onVerified }: { email: string; onVeri
     });
     setLoading(false);
     if (verifyError) {
-      setError('Code invalide ou expiré. Vérifiez le code reçu par e-mail et réessayez.');
+      setError(
+        'Code invalide ou expiré. Vérifiez le code reçu par e-mail et réessayez.',
+      );
       return;
     }
     onVerified();
@@ -67,54 +88,91 @@ export function VerifyEmailScreen({ email, onVerified }: { email: string; onVeri
   const complete = code.every((d) => d !== '');
 
   return (
-    <div className="animate-rise float-card w-full max-w-md p-6 sm:p-10 text-center">
-      <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-emerald-100 text-emerald-600">
+    <div className="animate-rise float-card w-full max-w-md p-7 text-center sm:p-10">
+      <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-600 text-white shadow-lg">
         <MailCheck size={30} />
       </div>
-      <h1 className="text-2xl font-bold text-slate-900">Vérifiez votre e-mail</h1>
-      <p className="mt-3 text-sm text-slate-500 leading-relaxed">
-        Un code de vérification a été envoyé à<br />
-        <span className="font-semibold text-slate-700">{email}</span>.
-        Copiez-le et saisissez-le ci-dessous.
+      <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-emerald-700">
+        Compte créé avec succès
       </p>
+      <h1 className="mt-1 text-2xl font-black text-slate-950">
+        Code envoyé par e-mail
+      </h1>
+      <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-left text-sm font-semibold text-emerald-950">
+        <CheckCircle2 size={18} className="mt-0.5 shrink-0 text-emerald-600" />
+        <span>
+          Un code de vérification vient d’être envoyé à{' '}
+          <strong className="break-all text-emerald-800">{email}</strong>.
+          Consultez votre boîte de réception et saisissez-le ci-dessous.
+        </span>
+      </div>
 
-      <div className="my-8 flex justify-center gap-2" onPaste={handlePaste}>
+      <div className="my-7 flex justify-center gap-2" onPaste={handlePaste}>
         {code.map((digit, i) => (
           <input
             key={i}
-            ref={(el) => { inputsRef.current[i] = el; }}
+            ref={(el) => {
+              inputsRef.current[i] = el;
+            }}
             inputMode="numeric"
             autoComplete="one-time-code"
             aria-label={`Chiffre ${i + 1}`}
             value={digit}
             onChange={(e) => setDigit(i, e.target.value)}
             onKeyDown={(e) => onKeyDown(i, e)}
-            className="h-13 w-11 sm:w-12 rounded-xl border-2 border-slate-300 bg-white text-center text-xl font-bold text-slate-800 transition-all focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/30 focus:outline-none py-2"
+            className="h-13 w-11 rounded-xl border-2 border-slate-300 bg-white py-2 text-center text-xl font-black text-slate-950 transition-all focus:border-emerald-600 focus:outline-none focus:ring-4 focus:ring-emerald-500/20 sm:w-12"
           />
         ))}
       </div>
 
+      {resentNotice && (
+        <p className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-800">
+          Nouveau code envoyé à {email}.
+        </p>
+      )}
+
       {error && (
-        <div className="animate-fade-in mb-5 rounded-xl bg-rose-50 border border-rose-200 px-4 py-3 text-sm text-rose-700">
+        <div className="animate-fade-in mb-5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-bold text-rose-700">
           {error}
         </div>
       )}
 
-      <button onClick={verify} disabled={!complete || loading} className="btn-primary w-full">
+      <button
+        onClick={() => void verify()}
+        disabled={!complete || loading}
+        className="btn-primary w-full"
+      >
         {loading ? <Loader2 size={18} className="animate-spin" /> : <ShieldCheck size={18} />}
         {loading ? 'Vérification...' : 'Valider mon e-mail'}
       </button>
 
-      <p className="mt-5 text-xs text-slate-400">
-        Code non reçu ?{' '}
-        {resendWait > 0 ? (
-          <span>Renvoyer possible dans {resendWait} s</span>
-        ) : (
-          <button onClick={resend} className="font-semibold text-emerald-600 hover:text-emerald-700">
-            Renvoyer le code
+      <div className="mt-5 flex flex-col items-center gap-2 text-xs font-semibold text-slate-500">
+        <p>
+          Code non reçu ?{' '}
+          {resendWait > 0 ? (
+            <span className="font-bold text-slate-700">
+              Renvoyer possible dans {resendWait} s
+            </span>
+          ) : (
+            <button
+              type="button"
+              onClick={() => void resend()}
+              className="font-extrabold text-emerald-700 hover:underline"
+            >
+              Renvoyer le code
+            </button>
+          )}
+        </p>
+        {onBackToSignIn && (
+          <button
+            type="button"
+            onClick={onBackToSignIn}
+            className="font-bold text-slate-600 underline hover:text-slate-900"
+          >
+            Retour à la connexion
           </button>
         )}
-      </p>
+      </div>
     </div>
   );
 }

@@ -4,58 +4,73 @@ export type OtpChannel = 'email' | 'whatsapp';
 
 export interface SendOtpResult {
   ok: boolean;
-  providerReady: boolean;
+  expiresInSeconds?: number;
+  deliveryMode?: 'live' | 'demo';
+  demoCode?: string;
   error?: string;
 }
 
-async function getAuthHeaders() {
+export function normalizePhoneTarget(raw: string): string {
+  let clean = raw.replace(/[\s()-]/g, '').trim();
+  if (clean.startsWith('00')) {
+    clean = `+${clean.slice(2)}`;
+  }
+  return clean;
+}
+
+async function getBearerToken(): Promise<string | null> {
   const { data } = await supabase.auth.getSession();
-  const token = data.session?.access_token ?? '';
-  return {
-    Authorization: `Bearer ${token}`,
-    'Content-Type': 'application/json',
-    Apikey: import.meta.env.VITE_SUPABASE_ANON_KEY as string,
-  };
+  return data.session?.access_token ?? null;
 }
 
 export async function sendChannelOtp(
   channel: OtpChannel,
-  target: string
+  target: string,
 ): Promise<SendOtpResult> {
   try {
-    const headers = await getAuthHeaders();
-    if (!headers.Authorization.includes('eyJ')) {
-      return { ok: false, providerReady: false, error: 'Session expirée. Reconnectez-vous.' };
+    const token = await getBearerToken();
+    if (!token) {
+      return { ok: false, error: 'Session expirée. Reconnectez-vous.' };
     }
-    const url = `${import.meta.env.VITE_SUPABASE_URL as string}/functions/v1/send-channel-otp`;
-    const response = await fetch(url, {
+    const cleanTarget =
+      channel === 'whatsapp' ? normalizePhoneTarget(target) : target.trim().toLowerCase();
+
+    const response = await fetch('/api/otp/send', {
       method: 'POST',
-      headers,
-      body: JSON.stringify({ channel, target: target.trim() }),
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ channel, target: cleanTarget }),
     });
-    const body = await response.json().catch(() => ({}));
+    const body = (await response.json().catch(() => ({}))) as {
+      success?: boolean;
+      expiresInSeconds?: number;
+      deliveryMode?: 'live' | 'demo';
+      demoCode?: string;
+      error?: string;
+    };
+
     if (response.ok && body.success) {
-      return { ok: true, providerReady: true };
-    }
-    if (response.status === 503) {
       return {
-        ok: false,
-        providerReady: false,
-        error:
-          channel === 'whatsapp'
-            ? "L'envoi WhatsApp n'est pas encore connecté : le code sera transmis dès l'activation du canal."
-            : "L'envoi d'e-mail n'est pas encore configuré pour le moment.",
+        ok: true,
+        expiresInSeconds: body.expiresInSeconds ?? 600,
+        deliveryMode: body.deliveryMode ?? 'live',
+        demoCode: body.demoCode,
       };
     }
+
     return {
       ok: false,
-      providerReady: false,
-      error: "Impossible d'envoyer le code pour le moment. Réessayez dans un instant.",
+      error:
+        body.error ||
+        (channel === 'whatsapp'
+          ? "Impossible d'envoyer le code WhatsApp pour le moment. Vérifiez le numéro et réessayez."
+          : "Impossible d'envoyer le code e-mail pour le moment. Réessayez dans un instant."),
     };
   } catch {
     return {
       ok: false,
-      providerReady: false,
       error: 'Connexion impossible. Vérifiez votre réseau et réessayez.',
     };
   }
@@ -64,31 +79,56 @@ export async function sendChannelOtp(
 export async function verifyChannelOtp(
   channel: OtpChannel,
   target: string,
-  code: string
+  code: string,
 ): Promise<{ ok: boolean; error?: string }> {
-  const { data, error } = await supabase.rpc('claim_channel_verification', {
-    p_code: code.trim(),
-    p_channel: channel,
-    p_target: target.trim(),
-  });
-  if (error) {
-    return { ok: false, error: 'Vérification impossible pour le moment. Réessayez.' };
+  try {
+    const token = await getBearerToken();
+    if (!token) {
+      return { ok: false, error: 'Session expirée. Reconnectez-vous.' };
+    }
+    const cleanTarget =
+      channel === 'whatsapp' ? normalizePhoneTarget(target) : target.trim().toLowerCase();
+
+    const response = await fetch('/api/otp/verify', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ channel, target: cleanTarget, code: code.trim() }),
+    });
+    const body = (await response.json().catch(() => ({}))) as {
+      success?: boolean;
+      error?: string;
+    };
+
+    if (!response.ok) {
+      return {
+        ok: false,
+        error: body.error || 'Vérification impossible pour le moment. Réessayez.',
+      };
+    }
+    if (!body.success) {
+      return { ok: false, error: 'Code invalide ou expiré. Vérifiez et réessayez.' };
+    }
+    return { ok: true };
+  } catch {
+    return { ok: false, error: 'Erreur réseau lors de la vérification.' };
   }
-  if (!data) {
-    return { ok: false, error: 'Code invalide ou expiré. Vérifiez et réessayez.' };
-  }
-  return { ok: true };
 }
 
 export async function isChannelVerified(
   channel: OtpChannel,
-  target: string
+  target: string,
 ): Promise<boolean> {
+  const cleanTarget =
+    channel === 'whatsapp' ? normalizePhoneTarget(target) : target.trim().toLowerCase();
+  if (!cleanTarget) return false;
   const { data, error } = await supabase
     .from('channel_verifications')
     .select('id')
     .eq('channel', channel)
-    .ilike('target', target.trim())
+    .ilike('target', cleanTarget)
     .limit(1);
   if (error || !data) return false;
   return data.length > 0;
@@ -96,7 +136,7 @@ export async function isChannelVerified(
 
 export async function saveChannelConsent(
   channel: OtpChannel,
-  consent: boolean
+  consent: boolean,
 ): Promise<void> {
   const { error } = await supabase.rpc('set_channel_consent', {
     p_channel: channel,

@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=Manrope:wght@500;600;700;800&family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap');
 @import 'tailwindcss';
 @import 'tw-animate-css';
 @plugin "@tailwindcss/typography";
@@ -79,41 +79,46 @@
   --elevate-1: rgba(0, 0, 0, 0.03);
   --elevate-2: rgba(0, 0, 0, 0.08);
 
-  --background: 42 43% 97%;
-  --foreground: 171 31% 13%;
-  --border: 36 23% 87%;
-  --card: 40 38% 99%;
-  --card-foreground: 171 31% 13%;
-  --card-border: 36 23% 87%;
-  --sidebar: 171 35% 14%;
-  --sidebar-foreground: 42 43% 97%;
-  --sidebar-border: 171 22% 25%;
-  --sidebar-primary: 151 55% 47%;
-  --sidebar-primary-foreground: 171 35% 10%;
-  --sidebar-accent: 171 25% 22%;
-  --sidebar-accent-foreground: 42 43% 97%;
-  --sidebar-ring: 151 55% 47%;
-  --popover: 40 38% 99%;
-  --popover-foreground: 171 31% 13%;
-  --popover-border: 36 23% 87%;
-  --primary: 156 55% 35%;
-  --primary-foreground: 42 43% 97%;
-  --secondary: 37 85% 57%;
-  --secondary-foreground: 171 31% 13%;
-  --muted: 40 27% 92%;
-  --muted-foreground: 169 12% 43%;
-  --accent: 37 85% 57%;
-  --accent-foreground: 171 31% 13%;
-  --destructive: 2 68% 54%;
+  --oh-primary: #059669;
+  --oh-accent: #F59E0B;
+  --oh-bg: #FFFFFF;
+  --oh-surface: #F8FAFC;
+  --oh-text: #0F172A;
+  --background: 0 0% 100%;
+  --foreground: 222 47% 11%;
+  --border: 214 32% 91%;
+  --card: 0 0% 100%;
+  --card-foreground: 222 47% 11%;
+  --card-border: 214 32% 91%;
+  --sidebar: 164 86% 10%;
+  --sidebar-foreground: 0 0% 100%;
+  --sidebar-border: 162 72% 18%;
+  --sidebar-primary: 160 84% 39%;
+  --sidebar-primary-foreground: 0 0% 100%;
+  --sidebar-accent: 162 60% 18%;
+  --sidebar-accent-foreground: 0 0% 100%;
+  --sidebar-ring: 160 84% 39%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 222 47% 11%;
+  --popover-border: 214 32% 91%;
+  --primary: 160 84% 30%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 38 92% 50%;
+  --secondary-foreground: 222 47% 11%;
+  --muted: 210 40% 96%;
+  --muted-foreground: 215 16% 40%;
+  --accent: 38 92% 50%;
+  --accent-foreground: 222 47% 11%;
+  --destructive: 0 84% 50%;
   --destructive-foreground: 0 0% 100%;
-  --input: 36 23% 82%;
-  --ring: 156 55% 35%;
-  --chart-1: 156 55% 35%;
-  --chart-2: 37 85% 57%;
-  --chart-3: 187 48% 43%;
-  --chart-4: 12 72% 63%;
-  --chart-5: 263 35% 57%;
-  --app-font-sans: 'DM Sans', sans-serif;
+  --input: 214 32% 85%;
+  --ring: 160 84% 30%;
+  --chart-1: 160 84% 35%;
+  --chart-2: 38 92% 50%;
+  --chart-3: 199 89% 48%;
+  --chart-4: 12 76% 61%;
+  --chart-5: 262 83% 58%;
+  --app-font-sans: 'Manrope', sans-serif;
   --app-font-serif: 'Manrope', sans-serif;
   --app-font-mono: 'SFMono-Regular', Consolas, monospace;
   --radius: 1rem;
@@ -269,17 +274,65 @@
 }
 
 @layer components {
-  .float-card { @apply rounded-[1.75rem] border border-white/75 bg-[#fffdf8]/90 shadow-[0_24px_70px_-36px_rgba(20,60,49,.35)] backdrop-blur-xl; }
-  .input-field { @apply w-full rounded-xl border border-[#d9d3c7] bg-[#fffefa] px-4 py-3 text-sm text-[#183c34] outline-none transition placeholder:text-[#9b9a8c] focus:border-[#23845f] focus:ring-4 focus:ring-[#23845f]/10; }
-  .label-text { @apply mb-1.5 block text-[11px] font-bold uppercase tracking-[.13em] text-[#66766e]; }
-  .btn-primary { @apply inline-flex items-center justify-center gap-2 rounded-xl bg-[#23845f] px-5 py-3 text-sm font-bold text-white shadow-[0_8px_20px_-10px_rgba(35,132,95,.8)] transition hover:-translate-y-0.5 hover:bg-[#176b4b] disabled:cursor-not-allowed disabled:opacity-50; }
-  .btn-ghost { @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold text-[#61746a] transition hover:bg-[#e9eee8]; }
-  .choice-card { @apply relative flex cursor-pointer flex-col gap-2 rounded-2xl border border-[#ded9ce] bg-[#fffefa] p-4 text-left transition hover:-translate-y-0.5 hover:border-[#70a888] hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#23845f]; }
-  .choice-card.selected { @apply border-[#23845f] bg-[#eaf4ed] shadow-[0_8px_26px_-16px_rgba(35,132,95,.7)]; }
-  .chip { @apply inline-flex items-center gap-1 rounded-full bg-[#dcefe2] px-3 py-1 text-xs font-semibold text-[#176b4b]; }
+  .float-card {
+    border-radius: calc(var(--radius) + 0.5rem);
+    background-color: var(--oh-bg, #ffffff);
+    color: var(--oh-text, #0f172a);
+    border: 1.5px solid #e2e8f0;
+    box-shadow: 0 24px 60px -28px rgba(15, 23, 42, 0.16);
+  }
+  .input-field {
+    @apply w-full border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-900 outline-none transition placeholder:font-medium placeholder:text-slate-400;
+    border-radius: calc(var(--radius) - 0.15rem);
+  }
+  .input-field:focus {
+    border-color: var(--oh-primary, #059669);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--oh-primary, #059669) 14%, transparent);
+  }
+  .label-text {
+    @apply mb-1.5 block text-[11px] font-extrabold uppercase tracking-[.12em] text-slate-700;
+  }
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-extrabold text-white transition hover:-translate-y-0.5 active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0;
+    border-radius: calc(var(--radius) - 0.1rem);
+    background-color: var(--oh-primary, #059669);
+    box-shadow: 0 10px 24px -10px color-mix(in srgb, var(--oh-primary, #059669) 75%, transparent);
+  }
+  .btn-primary:hover:not(:disabled) {
+    filter: brightness(0.92);
+  }
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 px-4 py-3 text-sm font-bold text-slate-700 transition hover:bg-slate-100 hover:text-slate-950 disabled:cursor-not-allowed disabled:opacity-40;
+    border-radius: calc(var(--radius) - 0.1rem);
+  }
+  .choice-card {
+    @apply relative flex cursor-pointer flex-col gap-2 border-2 border-slate-200 bg-white p-4 text-left transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none;
+    border-radius: var(--radius);
+  }
+  .choice-card:hover {
+    border-color: color-mix(in srgb, var(--oh-primary, #059669) 55%, #ffffff);
+  }
+  .choice-card.selected {
+    border-color: var(--oh-primary, #059669);
+    background-color: color-mix(in srgb, var(--oh-primary, #059669) 7%, #ffffff);
+    box-shadow: 0 12px 26px -14px color-mix(in srgb, var(--oh-primary, #059669) 45%, transparent);
+  }
+  .chip {
+    @apply inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-bold;
+    background-color: color-mix(in srgb, var(--oh-primary, #059669) 12%, #ffffff);
+    color: var(--oh-primary, #059669);
+  }
 }
 
-.brand-mark { background: linear-gradient(135deg,#f7c758,#f08d55); }
+html[data-bold-headings='true'] h1,
+html[data-bold-headings='true'] h2,
+html[data-bold-headings='true'] h3 {
+  font-weight: 800;
+}
+
+.brand-mark { background: linear-gradient(135deg, var(--oh-primary, #059669), var(--oh-accent, #F59E0B)); }
+.font-display { font-family: 'Syne', var(--app-font-serif, 'Manrope', sans-serif); }
+.font-fancy { font-family: 'Playfair Display', Georgia, serif; font-style: italic; }
 .hero-grid { background-image: radial-gradient(rgba(34,92,69,.15) .7px, transparent .7px); background-size: 17px 17px; }
 .animate-rise { animation: rise .55s cubic-bezier(.2,.8,.2,1) both; }
 .animate-fade-in { animation: fadeIn .4s ease both; }

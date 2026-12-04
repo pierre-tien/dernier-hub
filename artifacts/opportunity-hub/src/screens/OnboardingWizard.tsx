@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { CalendarClock, Compass, Globe2, Layers, MessageCircle, Rocket, Star } from 'lucide-react';
+import { BrandLogo } from '@/components/BrandLogo';
 import { ProgressBar } from '@/components/ui';
 import { ChannelsStep } from '@/screens/steps/ChannelsStep';
 import { CategoriesStep } from '@/screens/steps/CategoriesStep';
@@ -8,11 +8,11 @@ import { GeoStep } from '@/screens/steps/GeoStep';
 import { ScheduleStep } from '@/screens/steps/ScheduleStep';
 import { RelevanceStep } from '@/screens/steps/RelevanceStep';
 import { SummaryStep } from '@/screens/steps/SummaryStep';
+import { useAppSettings } from '@/lib/settings';
 import { supabase } from '@/lib/supabase';
 import { EMPTY_PREFERENCES, type Preferences } from '@/lib/onboarding';
 
 const TOTAL_STEPS = 7;
-const STORAGE_KEY = 'oh-onboarding-step';
 
 export function OnboardingWizard({
   email,
@@ -30,10 +30,8 @@ export function OnboardingWizard({
   } | null;
   onFinished: () => void;
 }) {
-  const [step, setStep] = useState(() => {
-    const saved = Number(localStorage.getItem(STORAGE_KEY));
-    return saved >= 1 && saved <= TOTAL_STEPS ? saved : 1;
-  });
+  const { settings } = useAppSettings();
+  const [step, setStep] = useState(1);
   const [prefs, setPrefs] = useState<Preferences>(EMPTY_PREFERENCES);
   const [loaded, setLoaded] = useState(false);
 
@@ -79,10 +77,6 @@ export function OnboardingWizard({
     load();
   }, []);
 
-  useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, String(step));
-  }, [step]);
-
   const update = useCallback((patch: Partial<Preferences>) => {
     setPrefs((p) => ({ ...p, ...patch }));
   }, []);
@@ -113,16 +107,20 @@ export function OnboardingWizard({
   const stepProps = { prefs, update };
 
   return (
-    <div className="min-h-screen py-8 px-4 sm:px-6">
-      <div className="mb-8 text-center">
-        <p className="text-xs font-bold uppercase tracking-[0.25em] text-emerald-600">
-          OPPORTUNITY HUB
+    <div className="min-h-screen bg-[#F8FAFC] px-4 py-8 sm:px-6">
+      <div className="mb-8 flex flex-col items-center text-center">
+        <BrandLogo size={48} className="mb-3" />
+        <p
+          className="text-xs font-extrabold uppercase tracking-[0.25em]"
+          style={{ color: 'var(--oh-primary, #059669)' }}
+        >
+          {settings.brand_name}
         </p>
-        <h1 className="mt-2 text-xl sm:text-2xl font-bold text-slate-900">
-          Assistant de configuration
+        <h1 className="mt-1.5 text-xl font-black text-slate-950 sm:text-2xl">
+          Configuration de vos opportunités
         </h1>
-        <p className="mt-1 text-sm text-slate-500">
-          Personnalisez une seule fois, l'IA s'occupe du reste.
+        <p className="mt-1 text-sm font-semibold text-slate-600">
+          Personnalisez vos préférences une seule fois, notre moteur s’occupe du reste.
         </p>
       </div>
 

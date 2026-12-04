@@ -1,70 +1,8 @@
-
 @layer base {
   body {
-    @apply bg-background text-foreground antialiased;
-    font-family: 'DM Sans', ui-sans-serif, system-ui, sans-serif;
+    background-color: var(--oh-bg, #ffffff);
+    color: var(--oh-text, #0f172a);
+    font-family: var(--app-font-sans, 'Manrope', ui-sans-serif, system-ui, sans-serif);
+    -webkit-font-smoothing: antialiased;
   }
-}
-
-@layer components {
-  .float-card {
-    @apply bg-[#fffdf8]/90 backdrop-blur-xl rounded-[1.75rem] shadow-[0_24px_70px_-36px_rgba(20,60,49,.35)] border border-white/75;
-  }
-  .choice-card {
-    @apply relative flex flex-col gap-1.5 p-4 rounded-2xl border border-[#ded9ce] bg-[#fffefa]
-      cursor-pointer transition-all duration-200 text-left
-      hover:border-[#70a888] hover:shadow-lg hover:-translate-y-0.5
-      focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#23845f];
-  }
-  .choice-card.selected {
-    @apply border-[#23845f] bg-[#eaf4ed] shadow-[0_10px_30px_-12px_rgba(35,132,95,.35)] -translate-y-0.5;
-  }
-  .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[#23845f]
-      text-white font-semibold shadow-lg shadow-[#23845f]/25 transition-all duration-200
-      hover:bg-[#176b4b] hover:shadow-xl hover:-translate-y-0.5 active:translate-y-0
-      disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0;
-  }
-  .btn-ghost {
-    @apply inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-[#61746a]
-      font-medium transition-colors hover:bg-[#e9eee8] hover:text-[#183c34]
-      disabled:opacity-40 disabled:cursor-not-allowed;
-  }
-  .input-field {
-    @apply w-full rounded-xl border border-[#d9d3c7] bg-[#fffefa] px-4 py-3 text-sm
-      placeholder:text-[#9b9a8c] transition-all focus:border-[#23845f] focus:ring-2
-      focus:ring-[#23845f]/15 focus:outline-none;
-  }
-  .label-text {
-    @apply block text-[11px] font-bold uppercase tracking-[.13em] text-[#66766e] mb-1.5;
-  }
-  .chip {
-    @apply inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold
-      bg-[#dcefe2] text-[#176b4b];
-  }
-}
-
-@layer utilities {
-  .animate-rise {
-    animation: rise 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
-  }
-  .animate-fade-in {
-    animation: fadeIn 0.4s ease both;
-  }
-  .animate-pop {
-    animation: pop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) both;
-  }
-}
-
-@keyframes rise {
-  from { opacity: 0; transform: translateY(18px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-@keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-@keyframes pop {
-  0% { opacity: 0; transform: scale(0.9); }
-  100% { opacity: 1; transform: scale(1); }
 }
