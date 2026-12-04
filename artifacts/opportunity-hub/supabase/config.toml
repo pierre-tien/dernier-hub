@@ -1,0 +1,4 @@
+project_id = "opportunity-hub"
+
+[functions.send-channel-otp]
+verify_jwt = true

@@ -24,6 +24,58 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /otp/send:
+    post:
+      operationId: sendChannelOtp
+      tags: [verification]
+      summary: Send a verification code to a verified user's chosen channel
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SendChannelOtpInput"
+      responses:
+        "200":
+          description: Verification message accepted by the provider
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SendChannelOtpResult"
+        "400":
+          description: Invalid request
+        "401":
+          description: Authentication required
+        "429":
+          description: A code was sent recently
+        "503":
+          description: Delivery provider is not configured
+  /otp/verify:
+    post:
+      operationId: verifyChannelOtp
+      tags: [verification]
+      summary: Verify a one-time code for the authenticated user's channel
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VerifyChannelOtpInput"
+      responses:
+        "200":
+          description: Verification result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VerifyChannelOtpResult"
+        "400":
+          description: Invalid request
+        "401":
+          description: Authentication required
 components:
   schemas:
     HealthStatus:
@@ -33,4 +85,46 @@ components:
           type: string
       required:
         - status
+    SendChannelOtpInput:
+      type: object
+      required: [channel, target]
+      properties:
+        channel:
+          type: string
+          enum: [email, whatsapp]
+        target:
+          type: string
+          minLength: 5
+          maxLength: 320
+    SendChannelOtpResult:
+      type: object
+      required: [success, expiresInSeconds]
+      properties:
+        success:
+          type: boolean
+        expiresInSeconds:
+          type: integer
+      additionalProperties: false
+    VerifyChannelOtpInput:
+      type: object
+      required: [channel, target, code]
+      properties:
+        channel:
+          type: string
+          enum: [email, whatsapp]
+        target:
+          type: string
+          minLength: 5
+          maxLength: 320
+        code:
+          type: string
+          pattern: "^[0-9]{6}$"
+      additionalProperties: false
+    VerifyChannelOtpResult:
+      type: object
+      required: [success]
+      properties:
+        success:
+          type: boolean
+      additionalProperties: false
 

@@ -1,0 +1,9 @@
+{
+  "projectId": "73430906",
+  "functions": {
+    "send-channel-otp": {
+      "hasChanged": false,
+      "hash": "3253ebd010676465b2119210dcd43b90d239a9d9b196a9d973eb1c7db7e3bf0f"
+    }
+  }
+}

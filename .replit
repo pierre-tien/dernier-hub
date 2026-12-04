@@ -18,3 +18,11 @@ expertMode = true
 [postMerge]
 path = "scripts/post-merge.sh"
 timeoutMs = 20000
+
+[userenv]
+
+[userenv.shared]
+SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBxeXdmbHNnenp6a3huZWNuZGNqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYzNjY4NzcsImV4cCI6MjExMTk0Mjg3N30.HgOOncUKw7j14UEkvaiEelo45tPG5PMiX9MIssp9TrY"
+SUPABASE_URL = "https://pqywflsgzzzkxnecndcj.supabase.co"
+VITE_SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBxeXdmbHNnenp6a3huZWNuZGNqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYzNjY4NzcsImV4cCI6MjExMTk0Mjg3N30.HgOOncUKw7j14UEkvaiEelo45tPG5PMiX9MIssp9TrY"
+VITE_SUPABASE_URL = "https://pqywflsgzzzkxnecndcj.supabase.co"
