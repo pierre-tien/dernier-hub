@@ -1,0 +1,12 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "installCommand": "pnpm install --no-frozen-lockfile --config.strictDepBuilds=false",
+  "buildCommand": "pnpm --filter @workspace/opportunity-hub run build",
+  "outputDirectory": "artifacts/opportunity-hub/dist/public",
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ]
+}
